@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>イディオム完全網羅マスター（コアイメージ搭載オリジナル版）</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* スクロールバーのカスタマイズ */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+        
+        /* アコーディオン展開時のアニメーション */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 h-screen flex overflow-hidden">
+    
+    <div id="app" class="w-full h-full flex flex-col md:flex-row"></div>
+
+    <script>
+        // --- イディオムデータ（コアイメージ解説 'c' と 'coreImage' を追加） ---
+        const IDIOM_DATA = [
+          {
+            verb: 'take', color: 'bg-blue-500',
+            coreImage: '「（自分の意志で）何かをスッと手元に取り込む・受け入れる」のがコアイメージ。',
+            items: [
+              { i: 'take off', m: '〜を脱ぐ / 離陸する', s: 'remove / leave the ground', c: '`take(取る)` + `off(接触してくっついている所から離す)` ＝ 服を体から引き離す（脱ぐ）、飛行機を地面から引き離す（離陸する）' },
+              { i: 'take on', m: '〜を引き受ける / 雇う', s: 'undertake / employ', c: '`take(取り込む)` + `on(身に接触させて)` ＝ 責任や仕事を自分の身に背負い込む、人を自分の会社に取り込む' },
+              { i: 'take back', m: '〜を撤回する', s: 'withdraw', c: '`take(取る)` + `back(後ろ・元へ)` ＝ 一度外に出した言葉を、自分の元へと取り返す（撤回する）' },
+              { i: 'take in', m: '〜をだます', s: 'deceive', c: '`take(取り込む)` + `in(中へ)` ＝ 相手を自分のペースや罠の中へと引き込む' },
+              { i: 'take after', m: '〜に似ている', s: 'resemble', c: '`take(取る)` + `after(〜の後を追って)` ＝ 親や祖先の後を追って、同じ特徴を受け継いで取る' },
+              { i: 'take part in', m: '〜に参加する', s: 'participate in', c: '`take(取る)` + `part(一部・役割)` + `in(〜の中で)` ＝ その出来事の中で、自分の役割（一部）を取る' },
+              { i: 'take into account', m: '〜を考慮に入れる', s: 'consider', c: '`take(取る)` + `into(〜の中へ)` + `account(計算・口座)` ＝ 自分の頭の計算・見積もりの中へと取り込む' },
+              { i: 'take ~ into consideration', m: '〜を考慮する', s: 'think deeply about ~', c: '`take(取る)` + `into(〜の中へ)` + `consideration(熟考)` ＝ じっくり考える枠の中へ〜を取り込む' },
+              { i: 'take place', m: '起こる、行われる', s: 'happen', c: '`take(取る)` + `place(場所)` ＝ 出来事が、ある空間（場所）を占める（＝そこで発生する）' },
+            ]
+          },
+          {
+            verb: 'put', color: 'bg-emerald-500',
+            coreImage: '「何かをある場所にポンと位置させる・置く」のがコアイメージ。',
+            items: [
+              { i: 'put off', m: '〜を延期する', s: 'postpone', c: '`put(置く)` + `off(離れて)` ＝ 今やるべき予定を、現在からポイッと離れた遠い未来に置く' },
+              { i: 'put out', m: '（火・明かり）を消す', s: 'extinguish', c: '`put(置く)` + `out(外へ)` ＝ 燃えている火を、自分の見える範囲の「外」へ追いやって見えなくする' },
+              { i: 'put away / put aside', m: '（お金・時間）を蓄える', s: 'save', c: '`put(置く)` + `away(遠くへ) / aside(脇へ)` ＝ 今すぐ使わないお金などを、手元から離して脇のほうへ避けて置く' },
+              { i: 'put up with', m: '〜を我慢する', s: 'endure', c: '`put up(自分を上に掲げて保つ)` + `with(嫌なことと一緒に)` ＝ 嫌な状況と一緒に、自分を崩さずに上に保ち続ける' },
+              { i: 'put on', m: '体重が増える / 身につける', s: 'gain weight', c: '`put(置く)` + `on(表面に接触させて)` ＝ 自分の体に肉を置く（太る）、服を置く（着る）' },
+            ]
+          },
+          {
+            verb: 'make', color: 'bg-rose-500',
+            coreImage: '「（材料に手を加えて）新しい何かを形づくる・作り出す」のがコアイメージ。',
+            items: [
+              { i: 'make out', m: '〜を理解する', s: 'understand', c: '`make(作る)` + `out(外へ・明らかにする)` ＝ ぼんやりした形を、外に引っ張り出してハッキリした形に作り上げる' },
+              { i: 'make up', m: '〜をでっちあげる', s: 'invent', c: '`make(作る)` + `up(完全に・仕上げる)` ＝ ゼロから話を完全に作り上げる。※化粧（メイク）も顔を作り上げる事。' },
+              { i: 'make up for', m: '〜の埋め合わせをする', s: 'compensate for', c: '`make up(完全に作り上げる)` + `for(〜のために)` ＝ マイナスになった不足分を、完全に作って補ってあげる' },
+              { i: 'make much of', m: '〜を重んじる', s: 'value', c: '`make(作る・見出す)` + `much(多くの価値を)` + `of(〜から)` ＝ その事柄から多くの価値を作り出す' },
+              { i: 'make no difference', m: '重要ではない', s: 'be unimportant', c: '違い（difference）を作らない ＝ どっちに転んでも違いがない（＝重要ではない）' },
+              { i: 'make believe', m: 'ふりをする', s: 'pretend', c: '`make(〜させる)` + `believe(信じる)` ＝ 周りの人（や自分）に、そうだと思い込ませる' },
+              { i: 'make one\'s living', m: '生計を立てる', s: 'earn', c: '自分の生活（living）を作り出す（稼ぎ出す）' },
+              { i: 'make (both) ends meet', m: '収支を合わせる', s: 'live within one\'s income', c: '`both ends(収入の端と支出の端)` を `meet(ピッタリ合わせる)` 状態に `make(する)` ＝ 赤字にならないようにする' },
+              { i: 'make fun of', m: '〜をからかう', s: 'ridicule', c: '`fun(笑い)` を `make(作る)` + `of(〜を材料にして)` ＝ 人を材料にして笑いを作り出す' },
+            ]
+          },
+          {
+            verb: 'call', color: 'bg-indigo-500',
+            coreImage: '「声を出して注意を引く・呼ぶ」のがコアイメージ。',
+            items: [
+              { i: 'call off', m: '〜を中止する', s: 'cancel', c: '`call(声をかける・宣言する)` + `off(離れて・なくす)` ＝ 「もうナシだ！」と声をかけて予定を消し去る' },
+              { i: 'call up', m: '電話をかける', s: 'ring / telephone', c: '`call(呼ぶ)` + `up(上へ)` ＝ 受話器を上へ持ち上げて、相手を呼び出す' },
+              { i: 'call on', m: '〜を訪問する', s: 'visit', c: '`call(声をかける)` + `on(相手にピッタリくっついて)` ＝ 相手のところへ直接近づいて「こんにちは」と声をかける' },
+              { i: 'call for', m: '〜を要求する', s: 'demand', c: '`call(大声を出す)` + `for(〜を求めて)` ＝ 必要なものを求めて大声で叫ぶ' },
+            ]
+          },
+          {
+            verb: 'look', color: 'bg-teal-500',
+            coreImage: '「（意識的に）視線を向ける」のがコアイメージ。',
+            items: [
+              { i: 'look over', m: '〜にざっと目を通す', s: 'examine / read', c: '`look(見る)` + `over(弧を描いて全体を覆うように)` ＝ 全体を上からサッと見渡す' },
+              { i: 'look up to', m: '〜を尊敬する', s: 'respect', c: '`look(見る)` + `up(上を)` + `to(その人へ向かって)` ＝ 物理的・心理的に下から見上げる' },
+              { i: 'look down on', m: '〜を見下す', s: 'disrespect / despise', c: '`look(見る)` + `down(下を)` + `on(その人へ向かって)` ＝ 相手を自分より下において見下ろす（軽蔑する）' },
+              { i: 'look into', m: '〜を調査する', s: 'investigate', c: '`look(見る)` + `into(中へ)` ＝ 隠された箱や穴の中を虫眼鏡でのぞき込むように見る' },
+              { i: 'look on A as B', m: 'AをBとみなす', s: 'regard A as B', c: '`look on(〜を眺める)` + `A as B(AをBとして)` ＝ AをBというフィルターを通して眺める' },
+            ]
+          },
+          {
+            verb: 'turn', color: 'bg-amber-500',
+            coreImage: '「くるっと向きを変える・別の状態に変化する」のがコアイメージ。',
+            items: [
+              { i: 'turn down', m: '〜を拒絶する', s: 'reject / refuse', c: '`turn(向きを変える)` + `down(下へ)` ＝ 差し出された提案書などを、クルッと下に向けて伏せる（却下する）' },
+              { i: 'turn out', m: '〜であることが判明する', s: 'prove', c: '`turn(変化する)` + `out(外へ)` ＝ 内側に隠れていた事実が、ひっくり返って外（明るみ）に出る' },
+              { i: 'turn up', m: '現れる、見つかる', s: 'be found', c: '`turn(向きを変える)` + `up(上へ)` ＝ 隠れていた人がひょっこり顔を上へ向けて出す（現れる）。※音量を上げる時もこれ。' },
+            ]
+          },
+          {
+            verb: 'come', color: 'bg-orange-500',
+            coreImage: '「話し手（または話題の中心）の方へ移動してくる」のがコアイメージ。',
+            items: [
+              { i: 'come by', m: '〜を手に入れる', s: 'obtain', c: '`come(来る)` + `by(自分のそばへ)` ＝ 欲しかったものが、自分の手元（そば）へやって来る' },
+              { i: 'come out', m: '出版される', s: 'be published', c: '`come(来る)` + `out(外・世間へ)` ＝ 作品が世の中へ出てくる' },
+              { i: 'come about', m: '起こる', s: 'happen', c: '`come(来る)` + `about(自分の周辺に)` ＝ 何か出来事が自分の周りへやって来る' },
+              { i: 'come up with', m: '〜を思いつく', s: 'think of', c: '`come(来る)` + `up(上へ)` + `with(アイデアと一緒に)` ＝ アイデアを抱えたまま水面へ浮かび上がってくる' },
+              { i: 'come to', m: '意識を取り戻す', s: 'regain consciousness', c: '`come(来る)` + `to(本来の自分へ)` ＝ 気を失ってどこかへ行っていた意識が、自分のところへ戻ってくる' },
+              { i: 'come to terms with', m: '〜を受け入れる', s: 'accept', c: '`come(来る)` + `to terms(折り合いのつく条件・地点へ)` + `with(相手と)` ＝ 葛藤の末に妥協点にたどり着く' },
+            ]
+          },
+          {
+            verb: 'get', color: 'bg-cyan-500',
+            coreImage: '「（何らかの動きを伴って）新しい状態を手に入れる・到達する」のがコアイメージ。',
+            items: [
+              { i: 'get over', m: '〜を乗り越える', s: 'overcome / recover from', c: '`get(動く)` + `over(山などを乗り越えて)` ＝ 目の前の障害や病気という山を乗り越えた状態になる' },
+              { i: 'get rid of', m: '〜を取り除く', s: 'remove / do away with', c: '`get(なる)` + `rid(免れた状態に)` + `of(〜から)` ＝ 厄介なものから離れて自由な状態を手に入れる' },
+              { i: 'get in touch with', m: '〜と連絡を取る', s: 'contact', c: '`get in(中に入る)` + `touch(接触の)` + `with(〜と)` ＝ 相手と触れ合える関係の中へ入っていく' },
+            ]
+          },
+          {
+            verb: 'run / go / break / keep', color: 'bg-fuchsia-500',
+            coreImage: 'run(連続して動く)、go(離れていく)、break(力を加えて壊す)、keep(状態を保つ)。',
+            items: [
+              { i: 'run across / into', m: '偶然出会う', s: 'meet by chance', c: '`run(走る・進む)` + `across(横切る) / into(ぶつかる)` ＝ 人生の道を走っていて偶然出くわす（ぶつかる）' },
+              { i: 'run out of', m: '〜を使い果たす', s: 'exhaust / use up', c: '`run(動く・流れる)` + `out(外へ)` + `of(〜から)` ＝ 容器の中身が外へ流れ出て、空っぽになる' },
+              { i: 'go with', m: '〜に合う', s: 'match', c: '`go(進む)` + `with(一緒に)` ＝ 一緒に並んで進めるくらい、調和している（似合っている）' },
+              { i: 'go through', m: '〜を経験する', s: 'experience', c: '`go(進む)` + `through(通り抜ける)` ＝ 苦難やトンネルなどを自ら通り抜ける' },
+              { i: 'go over', m: '〜を調べる', s: 'check', c: '`go(進む)` + `over(全体を覆うように)` ＝ 端から端までなぞるように進む（＝くまなく調べる）' },
+              { i: 'go off', m: '爆発する', s: 'explode', c: '`go(進む)` + `off(勢いよく離れて)` ＝ 抑えられていたものがパーンと飛び出す（爆発する・アラームが鳴る）' },
+              { i: 'break out', m: '発生する', s: 'appear', c: '`break(壊す)` + `out(外へ)` ＝ 抑えられていた平穏な殻が破れて、戦争や火事が外へ吹き出す' },
+              { i: 'break in on', m: '〜の邪魔をする', s: 'interrupt', c: '`break(壊す)` + `in(中へ)` + `on(会話などに接触して)` ＝ 人の会話や空間の壁をぶっ壊して割り込む' },
+              { i: 'break up', m: '終わる、解散する', s: 'come to an end', c: '`break(壊れる)` + `up(完全に)` ＝ 関係などが完全に粉々になる' },
+              { i: 'keep up', m: '〜を維持する', s: 'maintain', c: '`keep(保つ)` + `up(高いレベルに)` ＝ 落ちないように高い状態をキープし続ける' },
+              { i: 'keep in mind', m: '〜を心に留める', s: 'not forget', c: '`keep(保つ)` + `in mind(心の中に)` ＝ そのまま心の中に保存しておく' },
+              { i: 'keep good hours', m: '早寝早起きをする', s: 'get up and go to bed early', c: '規則正しく健全な時間帯（good hours）のルールを守る（keep）' },
+            ]
+          },
+          {
+            verb: 'bring / set / stand', color: 'bg-violet-500',
+            coreImage: 'bring(話題の中心へ持ってくる)、set(据え置く)、stand(まっすぐ立つ・耐える)。',
+            items: [
+              { i: 'bring up', m: '〜を育てる', s: 'raise', c: '`bring(持ってくる)` + `up(上へ)` ＝ 小さい子供を上へ引き上げて大きくする。話題を上へ持ち出す。' },
+              { i: 'bring about', m: '〜を引き起こす', s: 'cause', c: '`bring(持ってくる)` + `about(周りに)` ＝ 新しい事態を自分の周辺へ持ってくる' },
+              { i: 'bring home to', m: '〜に痛感させる', s: 'cause to realize', c: '`bring(持ってくる)` + `home(核心へ・胸の奥へ)` + `to(人へ)` ＝ 事実を人の心の奥底（ホーム）へズドンと持ってくる' },
+              { i: 'set up', m: '〜を設立する', s: 'establish', c: '`set(しっかり据える)` + `up(上へ)` ＝ 柱を立てて建物をしっかり組み上げる' },
+              { i: 'set about', m: '〜にとりかかる', s: 'begin / start', c: '`set(配置する)` + `about(周辺に)` ＝ 仕事の周辺に自分の身を配置する' },
+              { i: 'set out / set off', m: '出発する', s: 'begin a journey', c: '`set(配置する)` + `out(外へ) / off(離れて)` ＝ 旅に向けて自分を外（家から離れた所）へ押し出す' },
+              { i: 'stand by', m: '〜を支持する', s: 'support', c: '`stand(立つ)` + `by(そばに)` ＝ いざという時に助けられるように味方としてそばに立つ' },
+              { i: 'stand for', m: '〜を表す、象徴する', s: 'represent / mean', c: '`stand(立つ)` + `for(〜の代わりとして)` ＝ その言葉を代表して立つ（例：WHOは世界保健機関の代わりに立っている）' },
+              { i: 'stand out', m: '目立つ', s: 'be distinct', c: '`stand(立つ)` + `out(外へ)` ＝ 周りの集団から一歩外へ出て立つので目立つ' },
+              { i: 'stand up for', m: '〜を擁護する', s: 'defend', c: '`stand(立つ)` + `up(立ち上がる)` + `for(〜のために)` ＝ 誰かを守るために、勇気を出して立ち上がる' },
+            ]
+          },
+          {
+            verb: 'その他 重要動詞', color: 'bg-slate-700',
+            coreImage: '頻出・重要イディオム群。動詞と前置詞（副詞）の組み合わせに注意して覚えましょう。',
+            items: [
+              { i: 'carry out', m: '〜を実行する', s: 'complete / implement', c: '`carry(運ぶ)` + `out(最後まで・外へ)` ＝ 任務を途中で投げ出さず、最後まで運び切る' },
+              { i: 'carry on', m: '〜を続ける', s: 'continue', c: '`carry(運ぶ)` + `on(接触したまま)` ＝ やっている事から手を離さずに（on）運び続ける' },
+              { i: 'be equipped with', m: '〜を備え付ける', s: 'be supplied with', c: '`equip(備える)` + `with(一緒に)` ＝ 必要な道具や設備を一緒に持っている' },
+              { i: 'pick up', m: '〜を習得する', s: 'learn', c: '`pick(つまむ)` + `up(上へ)` ＝ 道端に落ちている知識をヒョイッと拾い上げる' },
+              { i: 'pick out', m: '〜を選ぶ', s: 'select', c: '`pick(つまむ)` + `out(外へ)` ＝ たくさんある中から目的のものを指でつまんで外に出す' },
+              { i: 'figure out / work out', m: '〜を理解する / 解決する', s: 'understand / solve', c: '`figure(形) / work(作業)` + `out(最後まで)` ＝ モヤモヤした輪郭をはっきりさせる / 作業し尽くして答えを出す' },
+              { i: 'fill out', m: '〜に記入する', s: 'complete', c: '`fill(満たす)` + `out(完全に)` ＝ 申込書などの空白を完全に文字で満たす' },
+              { i: 'hand in', m: '〜を提出する', s: 'submit', c: '`hand(手渡す)` + `in(中へ・権威ある人へ)` ＝ 先生など、枠組みの中の偉い人へ直接手渡す' },
+              { i: 'hold back', m: '〜を抑える', s: 'control', c: '`hold(保つ)` + `back(後ろに)` ＝ 前に出そうになる感情や涙を、後ろへグッと引っ張って抑え込む' },
+              { i: 'show off', m: '〜を見せびらかす', s: 'proudly display', c: '`show(見せる)` + `off(目立つように・離れて)` ＝ 周りから少し浮く（離れる）くらい、これ見よがしに見せる' },
+              { i: 'leave out', m: '〜を省く', s: 'omit', c: '`leave(放置する)` + `out(外へ)` ＝ 仲間に入れないまま外へ放置する' },
+              { i: 'let down', m: '〜をがっかりさせる', s: 'disappoint', c: '`let(させる)` + `down(下へ)` ＝ 相手の期待値をドスンと下へ落とす' },
+              { i: 'rule out', m: '〜を除外する', s: 'exclude / prohibit', c: '`rule(線を引く)` + `out(外へ)` ＝ ルールの線を引いて、対象を枠の外へ弾き出す' },
+              { i: 'deal with', m: '〜に対処する', s: 'handle', c: '`deal(分配する・扱う)` + `with(〜と一緒に)` ＝ 問題という相手と一緒に向き合って処理する' },
+              { i: 'dispense with', m: '〜なしですます', s: 'do without', c: '`dispense(分配して取り除く)` + `with(〜に関して)` ＝ なくてもいいように処理する' },
+              { i: 'hit on', m: '〜を思いつく', s: 'discover', c: '`hit(当たる)` + `on(ピッタリ接触して)` ＝ 探していたアイデアの的のど真ん中に偶然ドンピシャで当たる' },
+              { i: 'amount to', m: '総計〜になる', s: 'total', c: '`amount(山・総量)` + `to(到達点)` ＝ 積み上がって、最終的にその量へ到達する' },
+              { i: 'refer to', m: '〜に言及する', s: 'mention', c: '`refer(向ける)` + `to(〜へ)` ＝ 自分の視線や話題を、その対象へ向ける' },
+              { i: 'wait on', m: '〜に仕える', s: 'serve', c: '`wait(待機する)` + `on(接触して)` ＝ お客さんのテーブルのすぐそばにピッタリついて待機する（給仕する）' },
+              { i: 'ask for', m: '〜を求める', s: 'request', c: '`ask(尋ねる・頼む)` + `for(〜を求めて)` ＝ 目的のものを求めて頼み込む' },
+              { i: 'believe in', m: '〜の存在を信じる', s: 'trust', c: '`believe(信じる)` + `in(中に)` ＝ 単に言葉を信じるのではなく、その「中」にある価値や存在自体を深く信じる' },
+              { i: 'care for', m: '〜を好む', s: 'like', c: '`care(気にかける)` + `for(〜に向かって)` ＝ 心がそちらに向かっている状態' },
+              { i: 'account for', m: '〜を説明する', s: 'explain', c: '`account(計算・理由)` + `for(〜について)` ＝ その事象についての理由や割合を計算して出す' },
+              { i: 'pass away', m: '亡くなる', s: 'die', c: '`pass(通り過ぎる)` + `away(遠くへ)` ＝ この世から遠くへ通り過ぎていくという、dieの優しい表現' },
+              { i: 'pull up', m: '車が止まる', s: 'stop', c: '昔、馬車の馬を止める時に手綱を上に引いた（pull up）名残から、車が止まることを指す' },
+              { i: 'live up to', m: '期待に応える', s: 'meet', c: '`live(生きる)` + `up(高いレベルで)` + `to(期待に合わせて)` ＝ 期待の高さに合わせて生きる' },
+              { i: 'speak ill of', m: '〜の悪口を言う', s: 'criticize', c: '`speak(話す)` + `ill(悪く)` + `of(〜について)` ＝ その人について悪く話す' },
+              { i: 'do away with', m: '〜を廃止する', s: 'abolish', c: '`do(処理する)` + `away(遠くへ)` + `with(一緒に)` ＝ 古い制度などを一緒に遠くへやって処理する' },
+              { i: 'brush up on', m: '〜を磨き直す', s: 'improve / review', c: '`brush(ブラシをかける)` + `up(完全に)` + `on(接触して)` ＝ 錆びついた知識などにブラシをかけて完全に磨き上げる' },
+              { i: 'give in to / give way to', m: '〜に屈する', s: 'yield', c: '`give(与える)` + `in(内側・陣地を)` + `to(相手に)` ＝ 自分の陣地や権利を相手に明け渡してしまう' },
+              { i: 'lose face', m: '面目を失う', s: 'feel ashamed', c: '`lose(失う)` + `face(顔・体裁)` ＝ 日本語の「顔を潰す」と全く同じ発想' },
+              { i: 'rise to one\'s feet', m: '立ち上がる', s: 'stand up', c: '`rise(上がる)` + `to(到達点)` + `feet(両足)` ＝ 両足で立つ状態へと上がる' },
+              { i: 'have words', m: '口論する', s: 'have a quarrel', c: '`have(持つ)` + `words(言葉)` ＝ お互いに強い言葉（複数形）をぶつけ合う' },
+              { i: 'find fault with', m: '〜のあら探しをする', s: 'criticize', c: '`find(見つける)` + `fault(欠点)` + `with(〜の中に)` ＝ その人や物の中に欠点を見つけ出す' },
+              { i: 'burst out laughing', m: '突然笑い出す', s: 'start', c: '`burst(破裂する)` + `out(外へ)` + `laughing(笑うこと)` ＝ 抑えていた笑いが外に向かって破裂する' },
+              { i: 'learn by heart', m: '〜を暗記する', s: 'memorize', c: '頭（脳）で覚えるのではなく、心（heart）に深く刻み込むように学ぶ' },
+              { i: 'feel compelled', m: '〜せざるを得ない', s: 'forced', c: '`feel(感じる)` + `compelled(強制された)` ＝ 強制されていると感じる' },
+              { i: 'hear from', m: '〜から便りがある', s: 'receive a letter from', c: '`hear(聞く)` + `from(〜から)` ＝ 離れているその人から直接メッセージを聞く' },
+              { i: 'depend on', m: '〜に頼る', s: 'needs', c: '`depend(ぶら下がる)` + `on(接触して)` ＝ 何かに寄りかかってぶら下がっている（依存している）状態' },
+              { i: 'made useless by wear', m: '着古された', s: 'worn out', c: '`wear(すり減らすこと・着ること)` によって `useless(役に立たなく)` される' }
+            ]
+          }
+        ];
+
+        // --- 動詞グループの定義 ---
+        const VERB_GROUPS = [
+          { id: 'all', label: 'すべての問題', verbs: [] },
+          { id: 'take', label: 'take グループ', verbs: ['take'] },
+          { id: 'put', label: 'put グループ', verbs: ['put'] },
+          { id: 'make', label: 'make グループ', verbs: ['make'] },
+          { id: 'call', label: 'call グループ', verbs: ['call'] },
+          { id: 'look', label: 'look グループ', verbs: ['look'] },
+          { id: 'turn', label: 'turn グループ', verbs: ['turn'] },
+          { id: 'come', label: 'come グループ', verbs: ['come'] },
+          { id: 'get', label: 'get グループ', verbs: ['get'] },
+          { id: 'run_go_break_keep', label: 'run / go / break / keep', verbs: ['run', 'go', 'break', 'keep'] },
+          { id: 'bring_set_stand', label: 'bring / set / stand', verbs: ['bring', 'set', 'stand'] },
+          { id: 'others', label: 'その他 重要動詞', verbs: [] }
+        ];
+
+        const getGroupId = (idiom) => {
+          const firstWord = idiom.split(' ')[0].toLowerCase();
+          for (const group of VERB_GROUPS) {
+            if (group.verbs.includes(firstWord)) return group.id;
+          }
+          return 'others';
+        };
+
+        // --- オリジナル4択クイズデータ (全170問) ---
+        const QUIZ_DATA = [
+            { q: "This new laptop is [equipped with] a high-resolution camera.", o: ["charged", "supplied", "covered", "stuck"], a: 1, i: "be equipped with", m: "〜を備え付ける" },
+            { q: "Do you think this red tie [goes with] my blue shirt?", o: ["matches", "destroys", "decays", "spoils"], a: 0, i: "go with", m: "〜に合う" },
+            { q: "He was so hot that he decided to [take off] his jacket.", o: ["regain", "remove", "restrict", "repair"], a: 1, i: "take off", m: "〜を脱ぐ" },
+            { q: "The manager had to [turn down] the job applicant.", o: ["criticize", "follow", "reject", "accept"], a: 2, i: "turn down", m: "〜を拒絶する" },
+            { q: "We should [put off] the meeting until next week.", o: ["postpone", "cancel", "expect", "announce"], a: 0, i: "put off", m: "〜を延期する" },
+            { q: "The outdoor concert was [called off] because of the storm.", o: ["designed", "cancelled", "postponed", "planned"], a: 1, i: "call off", m: "〜を中止する" },
+            { q: "She managed to [pick up] some basic Spanish during her trip to Madrid.", o: ["hear of", "learn", "speak up", "load"], a: 1, i: "pick up", m: "〜を習得する" },
+            { q: "Please [pick out] the dress you want to wear to the party.", o: ["deliver", "publish", "select", "hide"], a: 2, i: "pick out", m: "〜を選ぶ" },
+            { q: "It's important to [put away] a portion of your salary for emergencies.", o: ["spend", "rescue", "make", "save"], a: 3, i: "put away", m: "〜を蓄える" },
+            { q: "She plans to [put aside] 50 dollars every week for her vacation.", o: ["score", "save", "send", "spend"], a: 1, i: "put aside", m: "〜を蓄える" },
+            { q: "The team intends to [set up] a new committee for the project.", o: ["make in", "establish", "come over", "get out"], a: 1, i: "set up", m: "〜を設立する" },
+            { q: "The handwriting was so messy that I couldn't [make out] the words.", o: ["show", "understand", "produce", "create"], a: 1, i: "make out", m: "〜を理解する" },
+            { q: "I need some time to [figure out] how to solve this puzzle.", o: ["understand", "calculate", "imagine", "hear"], a: 0, i: "figure out", m: "〜を理解する" },
+            { q: "The researchers are trying to [work out] a cure for the disease.", o: ["solve", "apply", "decline", "soak"], a: 0, i: "work out", m: "〜を解決する" },
+            { q: "He was hesitant to [take on] the new leadership role.", o: ["confuse", "remove", "stop", "undertake"], a: 3, i: "take on", m: "〜を引き受ける" },
+            { q: "The factory plans to [take on] 50 new employees this summer.", o: ["dismiss", "hide", "employ", "remove"], a: 2, i: "take on", m: "〜を雇う" },
+            { q: "Firefighters rushed to the scene to [put out] the blaze.", o: ["extinguish", "light", "start", "cancel"], a: 0, i: "put out", m: "（火）を消す" },
+            { q: "It takes a lot of effort to [keep up] high academic grades.", o: ["hide", "maintain", "analyze", "destroy"], a: 1, i: "keep up", m: "〜を維持する" },
+            { q: "I will [call up] the restaurant to make a reservation.", o: ["visit", "consult", "shout at", "telephone"], a: 3, i: "call up", m: "電話をかける" },
+            { q: "My friends promised to [back up] my proposal at the meeting.", o: ["satisfy", "supply", "support", "provide"], a: 2, i: "back up", m: "〜を支持する" },
+            { q: "Could you [look over] my essay before I submit it?", o: ["examine", "add to", "finish up", "put off"], a: 0, i: "look over", m: "〜にざっと目を通す" },
+            { q: "You need to [fill out] this form to apply for the visa.", o: ["compose", "complete", "compromise", "contain"], a: 1, i: "fill out", m: "〜に記入する" },
+            { q: "All students must [hand in] their assignments by Friday.", o: ["complete", "read", "submit", "acquire"], a: 2, i: "hand in", m: "〜を提出する" },
+            { q: "The politician was forced to [take back] his controversial comments.", o: ["persuade", "pretend", "withdraw", "establish"], a: 2, i: "take back", m: "〜を撤回する" },
+            { q: "She [held back] her tears when she heard the sad news.", o: ["showed", "controlled", "softened", "expressed"], a: 1, i: "hold back", m: "〜を抑える" },
+            { q: "He was [brought up] in a small village in southern Italy.", o: ["spoiled", "treasured", "scolded", "raised"], a: 3, i: "bring up", m: "〜を育てる" },
+            { q: "The new economic policy [brought about] significant inflation.", o: ["caused", "transformed", "saved", "responded"], a: 0, i: "bring about", m: "〜を引き起こす" },
+            { q: "He bought a luxury car just to [show off] his wealth.", o: ["reservedly hide", "modestly describe", "bluntly criticize", "proudly display"], a: 3, i: "show off", m: "〜を見せびらかす" },
+            { q: "The scientists successfully [carried out] the experiment.", o: ["gave", "held", "discussed", "completed"], a: 3, i: "carry out", m: "〜を実行する" },
+            { q: "You should not [leave out] any important details in your report.", o: ["turn out", "omit", "answer", "look up"], a: 1, i: "leave out", m: "〜を省く" },
+            { q: "I promised to help her, and I won't [let her down].", o: ["hold her", "put her down", "disappoint her", "defend her"], a: 2, i: "let down", m: "〜をがっかりさせる" },
+            { q: "The doctors have not [ruled out] the possibility of a viral infection.", o: ["attached importance to", "excluded", "been aware of", "supported"], a: 1, i: "rule out", m: "〜を排除する" },
+            { q: "Don't be [taken in] by emails claiming you've won a lottery.", o: ["accused", "gratified", "criticized", "deceived"], a: 3, i: "take in", m: "〜をだます" },
+            { q: "The customer service team is trained to [deal with] angry clients.", o: ["understand", "produce", "handle", "discover"], a: 2, i: "deal with", m: "〜に対処する" },
+            { q: "We will have to [dispense with] dessert today as we're out of sugar.", o: ["do without", "agree with", "come across", "put down"], a: 0, i: "dispense with", m: "〜なしですます" },
+            { q: "I [ran across] a fascinating article while browsing the internet.", o: ["met by chance", "saw off", "found easily", "heard of"], a: 0, i: "run across", m: "偶然見つける" },
+            { q: "While walking in the mall, I [ran into] my former teacher.", o: ["got over", "saw off", "looked into", "met by chance"], a: 3, i: "run into", m: "偶然出会う" },
+            { q: "She [hit on] a brilliant marketing strategy during her shower.", o: ["opposed", "supported", "suggested", "discovered"], a: 3, i: "hit on", m: "〜を思いつく" },
+            { q: "The total cost of the renovations will [amount to] $50,000.", o: ["exceed", "look like", "total", "decrease to"], a: 2, i: "amount to", m: "総計〜になる" },
+            { q: "The speaker [referred to] the recent statistical data to support his claim.", o: ["passed", "mentioned", "made", "submitted"], a: 1, i: "refer to", m: "〜に言及する" },
+            { q: "They [set about] cleaning the entire house early in the morning.", o: ["decided", "stopped", "began", "chose"], a: 2, i: "set about", m: "〜にとりかかる" },
+            { q: "It took her months to [get over] the shock of the accident.", o: ["consult", "analyze", "overcome", "obtain"], a: 2, i: "get over", m: "〜を克服する" },
+            { q: "I [called on] my grandparents during my visit to their city.", o: ["remembered", "telephoned", "visited", "saw"], a: 2, i: "call on", m: "〜を訪問する" },
+            { q: "The country [went through] a severe economic crisis in the 1990s.", o: ["heard", "stopped", "examined", "experienced"], a: 3, i: "go through", m: "〜を経験する" },
+            { q: "Despite the noise outside, she managed to [carry on] reading her book.", o: ["delay", "transport", "convey", "continue"], a: 3, i: "carry on", m: "〜を続ける" },
+            { q: "Everyone says the little girl [takes after] her mother.", o: ["hates", "cares", "resembles", "likes"], a: 2, i: "take after", m: "〜に似ている" },
+            { q: "True friends will [stand by] you even in difficult times.", o: ["prepare", "comfort", "support", "assist"], a: 2, i: "stand by", m: "〜を支持する" },
+            { q: "The acronym UN [stands for] the United Nations.", o: ["worships", "guards", "represents", "loves"], a: 2, i: "stand for", m: "〜を意味する、象徴する" },
+            { q: "The waiter who [waited on] our table was exceptionally polite.", o: ["spoke to", "served", "showed", "looked for"], a: 1, i: "wait on", m: "〜に仕える、接客する" },
+            { q: "Where did you [come by] that rare vintage comic book?", o: ["search", "create", "obtain", "sell"], a: 2, i: "come by", m: "〜を手に入れる" },
+            { q: "The loud music only [added to] my headache.", o: ["demanded", "increased", "led", "calculated"], a: 1, i: "add to", m: "〜を増す" },
+            { q: "If you need help, don't hesitate to [ask for] it.", o: ["think about", "request", "look after", "waste"], a: 1, i: "ask for", m: "〜を求める" },
+            { q: "The citizens [called for] an immediate investigation into the scandal.", o: ["demanded", "decided", "demonstrated", "declared"], a: 0, i: "call for", m: "〜を要求する" },
+            { q: "It's crucial that you [believe in] your potential to succeed.", o: ["trade", "trust", "train", "transform"], a: 1, i: "believe in", m: "〜の真価を信じる" },
+            { q: "The event organizer will [see to] the seating arrangements.", o: ["deal with", "avoid", "enjoy", "look for"], a: 0, i: "see to", m: "〜に対処する、手配する" },
+            { q: "I don't really [care for] spicy food; I prefer mild dishes.", o: ["like", "take care of", "worry about", "look for"], a: 0, i: "care for", m: "〜を好む" },
+            { q: "How can you [account for] the missing documents from the safe?", o: ["conceal", "deny", "explain", "accept"], a: 2, i: "account for", m: "〜を説明する" },
+            { q: "The rumor [turned out] to be completely false.", o: ["managed", "brought", "proved", "exploded"], a: 2, i: "turn out", m: "〜と判明する" },
+            { q: "I [stayed up] all night studying for my final exams.", o: ["didn't mind the noise", "kept silent", "didn't go to bed", "was in a rush"], a: 2, i: "stay up", m: "寝ずに起きている" },
+            { q: "The beloved author [passed away] peacefully in his sleep.", o: ["died", "left", "retired", "disappeared"], a: 0, i: "pass away", m: "亡くなる" },
+            { q: "They [set off] early to avoid the heavy morning traffic.", o: ["showed up", "set out", "set in", "set up"], a: 1, i: "set off", m: "出発する" },
+            { q: "We must finish painting the house before winter [sets in].", o: ["turns in", "sets up", "turns out", "starts"], a: 3, i: "set in", m: "（季節などが）始まる" },
+            { q: "The fire alarm [went off] unexpectedly during the lecture.", o: ["experimented", "explained", "rang", "exercised"], a: 2, i: "go off", m: "鳴る、爆発する" },
+            { q: "After fainting from the heat, he quickly [came to].", o: ["came at", "regained consciousness", "came in", "came on"], a: 1, i: "come to", m: "意識を取り戻す" },
+            { q: "A suspicious van [pulled up] outside the bank.", o: ["hurried", "turned", "started", "stopped"], a: 3, i: "pull up", m: "止まる" },
+            { q: "Her bright red coat made her [stand out] in the crowd.", o: ["distinct", "absent", "favorable", "available"], a: 0, i: "stand out", m: "目立つ" },
+            { q: "The magazine's next issue will [come out] next Tuesday.", o: ["force out", "be published", "look out", "figure out"], a: 1, i: "come out", m: "出版される" },
+            { q: "He didn't [show up] for the interview, which cost him the job.", o: ["expand", "overflow", "arrive", "leave"], a: 2, i: "show up", m: "現れる" },
+            { q: "I lost my keys, but I hope they will [turn up] somewhere in the house.", o: ["be found", "be bought", "submit", "sell"], a: 0, i: "turn up", m: "見つかる" },
+            { q: "A serious conflict [broke out] between the two factions.", o: ["disappeared", "changed", "died", "started suddenly"], a: 3, i: "break out", m: "（戦争などが）勃発する" },
+            { q: "Can you explain how this misunderstanding [came about]?", o: ["ended", "appeared", "happened", "descended"], a: 2, i: "come about", m: "起こる" },
+            { q: "It's impolite to [break in on] someone when they are speaking.", o: ["interrupt", "interpret", "injure", "start"], a: 0, i: "break in on", m: "〜の邪魔をする、割り込む" },
+            { q: "The marketing team needs to [come up with] a catchy slogan.", o: ["think of", "pick out", "put away", "try on"], a: 0, i: "come up with", m: "〜を思いつく" },
+            { q: "I refuse to [put up with] such poor customer service.", o: ["overcome", "endure", "disregard", "forget"], a: 1, i: "put up with", m: "〜を我慢する" },
+            { q: "Young athletes often [look up to] veteran players for inspiration.", o: ["neglect", "call", "elect", "respect"], a: 3, i: "look up to", m: "〜を尊敬する" },
+            { q: "It is wrong to [look down on] people with less formal education.", o: ["praise", "regard", "analyze", "disrespect"], a: 3, i: "look down on", m: "〜を見下す" },
+            { q: "He worked hard to [live up to] his parents' high expectations.", o: ["meet", "demand", "increase", "surprise"], a: 0, i: "live up to", m: "（期待に）応える" },
+            { q: "He tends to [speak ill of] others when they aren't around.", o: ["chat with", "criticize", "scold", "quarrel with"], a: 1, i: "speak ill of", m: "〜の悪口を言う" },
+            { q: "You must learn to [stand up for] your own rights.", o: ["defend", "fight with", "punish", "give your number to"], a: 0, i: "stand up for", m: "〜を擁護する" },
+            { q: "Hard work can often [make up for] a lack of natural talent.", o: ["stand for", "send for", "compensate for", "seek for"], a: 2, i: "make up for", m: "〜の埋め合わせをする" },
+            { q: "The company [did away with] the strict dress code policy.", o: ["abolished", "recognized", "announced", "devised"], a: 0, i: "do away with", m: "〜を廃止する" },
+            { q: "I need to [brush up on] my French before visiting Paris.", o: ["describe", "involve", "improve", "discuss"], a: 2, i: "brush up on", m: "〜を磨き直す" },
+            { q: "It's time to [get rid of] these old magazines cluttering the room.", o: ["remove", "cultivate", "give away", "get involved in"], a: 0, i: "get rid of", m: "〜を取り除く" },
+            { q: "The rebels refused to [give in to] the dictator's demands.", o: ["get", "oppose", "succeed", "yield"], a: 3, i: "give in to", m: "〜に屈する" },
+            { q: "She doesn't [make much of] the negative reviews her book received.", o: ["agree with", "accept", "value", "welcome"], a: 2, i: "make much of", m: "〜を重んじる" },
+            { q: "All students are encouraged to [take part in] extracurricular activities.", o: ["be absent from", "participate in", "be late for", "leave for"], a: 1, i: "take part in", m: "〜に参加する" },
+            { q: "The union will not [give way to] management without a fight.", o: ["insist", "yield", "attack", "persuade"], a: 1, i: "give way to", m: "〜に譲歩する" },
+            { q: "When investing, you must [take into account] the potential risks.", o: ["consider", "explain", "improve", "neglect"], a: 0, i: "take into account", m: "〜を考慮に入れる" },
+            { q: "He [lost face] when his mistake was exposed during the presentation.", o: ["lost his way", "lost time", "lost interest", "felt ashamed"], a: 3, i: "lose face", m: "面目を失う" },
+            { q: "The audience [rose to their feet] to applaud the performers.", o: ["followed up", "sat down", "began to walk", "stood up"], a: 3, i: "rise to one's feet", m: "立ち上がる" },
+            { q: "She has to [make up her mind] about which job offer to accept.", o: ["argue", "tell", "decide", "worry about"], a: 2, i: "make up one's mind", m: "決心する" },
+            { q: "Please [keep in mind] that the deadline is next Monday.", o: ["not remove", "not mind", "not remember", "not forget"], a: 3, i: "keep in mind", m: "〜を心に留める" },
+            { q: "They [had words] over the budget and haven't spoken since.", o: ["talked a lot", "had a discussion", "made a decision", "had a quarrel"], a: 3, i: "have words", m: "口論する" },
+            { q: "If you eat too much junk food, you will [put on] weight.", o: ["take on", "keep on", "stay on", "gain"], a: 3, i: "put on", m: "体重が増える" },
+            { q: "Athletes usually [keep good hours] to maintain their fitness.", o: ["have a nice time", "enjoy themselves", "read books", "get up and go to bed early"], a: 3, i: "keep good hours", m: "早寝早起きをする" },
+            { q: "It's annoying how he always [finds fault with] my cooking.", o: ["praises", "despises", "criticizes", "respects"], a: 2, i: "find fault with", m: "〜のあら探しをする" },
+            { q: "I will [get in touch with] the supplier to confirm the order.", o: ["hear", "grasp", "tell", "contact"], a: 3, i: "get in touch with", m: "〜と連絡を取る" },
+            { q: "It will [make no difference] to me if we leave now or later.", o: ["be impossible", "be different", "be unimportant", "be unknown"], a: 2, i: "make no difference", m: "重要ではない" },
+            { q: "It took him years to [come to terms with] his physical disability.", o: ["cure", "accept", "condemn", "refuse"], a: 1, i: "come to terms with", m: "〜を受け入れる" },
+            { q: "The documentary [brought home to me] the reality of climate change.", o: ["helped me to get rid of", "told me to risk", "taught me how to fight", "caused me to realize"], a: 3, i: "bring home to", m: "〜に痛感させる" },
+            { q: "The safety inspector will [point out] any hazards in the building.", o: ["make believe", "point in", "make sure", "indicate"], a: 3, i: "point out", m: "〜を指摘する" },
+            { q: "The children like to [make believe] they are exploring space.", o: ["insist", "pretend", "forget", "accept"], a: 1, i: "make believe", m: "ふりをする" },
+            { q: "The modern hospital is [equipped with] state-of-the-art technology.", o: ["stuck", "charged", "covered", "supplied"], a: 3, i: "be equipped with", m: "〜を備え付ける" },
+
+            // [G] セクション相当のオリジナル問題
+            { q: "Due to the storm, they felt [compelled] to cancel their travel plans.", o: ["encouraged", "destined", "allowed", "forced"], a: 3, i: "feel compelled", m: "〜せざるを得ない" },
+            { q: "Many people [look on] the CEO [as] a visionary leader.", o: ["care", "charm", "regard", "respect"], a: 2, i: "look on A as B", m: "AをBとみなす" },
+            { q: "The outdoor festival was [put off] because of the sudden downpour.", o: ["postponed", "cancelled", "dismissed", "distinguished"], a: 0, i: "put off", m: "〜を延期する" },
+            { q: "I can't [figure out] the meaning of this complex poem.", o: ["blame", "change", "understand", "refuse"], a: 2, i: "figure out", m: "〜を理解する" },
+            { q: "She decided not to [take on] extra shifts during the holidays.", o: ["undertake", "protest", "adapt", "overcome"], a: 0, i: "take on", m: "〜を引き受ける" },
+            { q: "My colleagues promised to [back me up] during the presentation.", o: ["trust me", "understand me", "stop me", "support me"], a: 3, i: "back up", m: "〜を支持する" },
+            { q: "Please [look over] this document and check for typos.", o: ["write", "read", "argue", "think"], a: 1, i: "look over", m: "〜にざっと目を通す" },
+            { q: "The technological advancements [brought about] a shift in communication.", o: ["carried", "caused", "conducted", "conveyed"], a: 1, i: "bring about", m: "〜を引き起こす" },
+            { q: "The city council [carried out] a survey to gather public opinion.", o: ["proposed", "changed", "implemented", "stopped"], a: 2, i: "carry out", m: "〜を実行する" },
+            { q: "Due to budget cuts, the factory [laid off] fifty workers.", o: ["acquired", "promoted", "released", "evaluated"], a: 2, i: "lay off", m: "〜を一時解雇する" },
+            { q: "The new regulations completely [rule out] smoking indoors.", o: ["omit", "permit", "commit", "prohibit"], a: 3, i: "rule out", m: "〜を除外する、禁止する" },
+            { q: "Many investors were [taken in] by the fraudulent scheme.", o: ["employed", "deceived", "examined", "postponed"], a: 1, i: "take in", m: "〜をだます" },
+            { q: "I was relieved to finally [hear from] my brother overseas.", o: ["listen to", "pay attention to", "receive a letter from", "meet"], a: 2, i: "hear from", m: "〜から便りがある" },
+            { q: "Farmers in this region largely [depend on] monsoon rains.", o: ["need", "drive", "enjoy", "fix"], a: 0, i: "depend on", m: "〜に頼る、必要とする" },
+            { q: "With digital maps, we can now [dispense with] paper atlases.", o: ["deal with", "do without", "live on", "come without"], a: 1, i: "dispense with", m: "〜なしですます" },
+            { q: "I [ran into] an old college friend at the grocery store.", o: ["met by chance", "lost accidentally", "missed unhappily", "lost fortunately"], a: 0, i: "run into", m: "偶然出会う" },
+            { q: "While cleaning the attic, she [came across] her grandfather's diary.", o: ["tore", "got", "lost", "found"], a: 3, i: "come across", m: "〜をふと見つける" },
+            { q: "The team [set about] organizing the charity event immediately.", o: ["decided", "started", "remarked", "enjoyed"], a: 1, i: "set about", m: "〜にとりかかる" },
+            { q: "It took him several weeks to fully [recover from] the flu.", o: ["run over", "bring over", "get over", "make over"], a: 2, i: "get over", m: "〜から回復する" },
+            { q: "Always [go over] your answers before submitting the test.", o: ["explain", "continue", "check", "consider"], a: 2, i: "go over", m: "〜を調べる" },
+            { q: "True allies will [stand by] you regardless of the circumstances.", o: ["present", "rear", "bring", "support"], a: 3, i: "stand by", m: "〜を支持する" },
+            { q: "The committee is [investigating] the cause of the sudden power outage.", o: ["looking over", "looking for", "looking out", "looking into"], a: 3, i: "look into", m: "〜を調査する" },
+            { q: "It's difficult to [come by] authentic vintage furniture these days.", o: ["obtain", "lose", "save", "spend"], a: 0, i: "come by", m: "〜を手に入れる" },
+            { q: "My favorite boots are so [worn out] that I need a new pair.", o: ["put down", "made useless by wear", "turned off", "turned down"], a: 1, i: "worn out", m: "すり減った" },
+            { q: "The highly anticipated sequel will [come out] next spring.", o: ["be ensured", "be justified", "be published", "be settled"], a: 2, i: "come out", m: "出版される" },
+            { q: "Please wait until he finishes speaking; don't [break in on] him.", o: ["attack", "interrupt", "forget", "remember"], a: 1, i: "break in on", m: "〜に割り込む" },
+            { q: "We need to [come up with] a creative solution to this problem.", o: ["control", "think of", "be ready for", "move towards"], a: 1, i: "come up with", m: "〜を思いつく" },
+            { q: "She couldn't [put up with] her neighbor's loud music anymore.", o: ["make", "endure", "request", "increase"], a: 1, i: "put up with", m: "〜を我慢する" },
+            { q: "The car stopped on the highway because it had [run out of] gas.", o: ["avoided", "used up all its", "been urged by its", "missed the meaning of"], a: 1, i: "run out of", m: "〜を使い果たす" },
+            { q: "He arrogantly [looks down on] anyone who earns less than him.", o: ["despises", "concerns", "prejudices", "helps"], a: 0, i: "look down on", m: "〜を見下す" },
+            { q: "Many schools have [done away with] the use of physical textbooks.", o: ["been used to", "got along with", "bought", "abolished"], a: 3, i: "do away with", m: "〜を廃止する" },
+            { q: "I plan to [brush up on] my coding skills during the summer.", o: ["correct", "review", "master", "need"], a: 1, i: "brush up on", m: "〜をやり直す" },
+            { q: "The historic peace treaty will [take place] in Geneva tomorrow.", o: ["have", "happen", "give", "increase"], a: 1, i: "take place", m: "起こる" },
+            { q: "When planning a budget, one must [take into account] unexpected expenses.", o: ["think", "look for", "pay for", "consider"], a: 3, i: "take into account", m: "〜を考慮に入れる" },
+            { q: "The jury will [take all evidence into consideration] before reaching a verdict.", o: ["visit various kinds", "consider numerous types", "decide which faculty", "think deeply about"], a: 3, i: "take ~ into consideration", m: "〜を考慮する" },
+            { q: "The children [burst out laughing] at the clown's funny tricks.", o: ["continued", "enjoyed", "started", "stopped"], a: 2, i: "burst out doing", m: "突然〜し出す" },
+            { q: "Actors often have to [learn] long scripts [by heart].", o: ["memorize", "read", "resemble", "write"], a: 0, i: "learn by heart", m: "〜を暗記する" },
+            { q: "It hurts when someone is [made fun of] for their appearance.", o: ["found", "enjoyed", "ridiculed", "solved"], a: 2, i: "make fun of", m: "〜をからかう" },
+            { q: "During the recession, many families struggled to [make both ends meet].", o: ["get to know many", "live within their income", "plan dating parties", "finish their duties"], a: 1, i: "make (both) ends meet", m: "収支を合わせる" },
+            { q: "At the buffet, guests are encouraged to [help themselves] to the food.", o: ["take care of themselves", "work as regular employees", "receive a checkup", "serve themselves"], a: 3, i: "help oneself", m: "自由に取って食べる" },
+            { q: "After ten years together, the rock band finally [broke up].", o: ["came to an end", "became weak", "lost control", "started suddenly"], a: 0, i: "break up", m: "（関係が）終わる" },
+            { q: "The instructor paused to [point out] a flaw in the design.", o: ["indicate", "discuss", "argue", "illustrate"], a: 0, i: "point out", m: "〜を指摘する" },
+            { q: "Critics generally [look on] his latest film [as] a masterpiece.", o: ["regard", "observe", "peek", "watch"], a: 0, i: "look on A as B", m: "AをBとみなす" },
+            { q: "She [turned down] the invitation to the formal gala.", o: ["welcomed", "refused", "presented", "preferred"], a: 1, i: "turn down", m: "〜を拒絶する" },
+            { q: "It's wise to [put away] a little cash for retirement.", o: ["spend", "have", "throw", "save"], a: 3, i: "put away", m: "〜を蓄える" },
+            { q: "They [put] a portion of their profits [aside] for future investments.", o: ["spend", "save", "score", "send"], a: 1, i: "put aside", m: "〜を蓄える" },
+            { q: "The non-profit organization was [set up] to protect wildlife.", o: ["landed", "established", "grounded", "estimated"], a: 1, i: "set up", m: "〜を設立する" },
+            { q: "Due to high demand, the store had to [take on] seasonal staff.", o: ["employ", "fire", "remove", "hide"], a: 0, i: "take on", m: "〜を雇う" },
+            { q: "Please ensure you [put out] the campfire before leaving the site.", o: ["light up", "turn off", "throw in", "extinguish"], a: 3, i: "put out", m: "火を消す" },
+            { q: "I will [call up] the technician to fix the broken server.", o: ["telephone", "shout at", "consult", "visit"], a: 0, i: "call up", m: "電話をかける" },
+            { q: "The discovery of antibiotics [brought about] a revolution in medicine.", o: ["carried", "caused", "gained", "replaced"], a: 1, i: "bring about", m: "〜を引き起こす" },
+            { q: "I trusted him to handle the project, but he [let me down].", o: ["annoyed", "bothered", "disappointed", "scared"], a: 2, i: "let down", m: "〜をがっかりさせる" },
+            { q: "WHO [stands for] the World Health Organization.", o: ["is short of", "means", "is represented", "briefs"], a: 1, i: "stand for", m: "〜を意味する" },
+            { q: "The detective promised to [look into] the mysterious disappearance.", o: ["introduce", "invade", "investigate", "involve"], a: 2, i: "look into", m: "〜を調査する" },
+            { q: "Fresh organic produce is sometimes hard to [come by] in urban areas.", o: ["leave", "obtain", "purchase", "reach"], a: 1, i: "come by", m: "〜を手に入れる" },
+            { q: "The unexpected delay only [added to] the passengers' frustration.", o: ["damaged", "diminished", "increased", "indicated"], a: 2, i: "add to", m: "〜を増す" },
+            { q: "Can you [account for] your whereabouts on the night of the crime?", o: ["take after", "explain", "suffer from", "believe in"], a: 1, i: "account for", m: "〜を説明する" },
+            { q: "The spacecraft [took off] smoothly from the runway.", o: ["left the ground", "touched the ground", "exploded", "stopped suddenly"], a: 0, i: "take off", m: "離陸する" },
+            { q: "They [set out] on a journey across the continent at dawn.", o: ["asked", "looked", "started", "arrived"], a: 2, i: "set out", m: "出発する" },
+            { q: "When the boxer [came to], he was surrounded by medical staff.", o: ["asserted", "continued", "regained consciousness", "selected something"], a: 2, i: "come to", m: "意識を取り戻す" },
+            { q: "A black sedan [pulled up] right in front of the hotel entrance.", o: ["stopped", "turned", "hurried", "started"], a: 0, i: "pull up", m: "止まる" },
+            { q: "The school board decided to [do away with] the outdated curriculum.", o: ["abolish", "resume", "begin", "bring about"], a: 0, i: "do away with", m: "〜を廃止する" },
+            { q: "Nutrition [plays an important part] in maintaining good health.", o: ["role", "rule", "stage", "scene"], a: 0, i: "play a part", m: "役割を果たす" },
+            { q: "Through the fog, I finally [caught sight of] the lighthouse.", o: ["met", "saw", "caught", "arrested"], a: 1, i: "catch sight of", m: "〜を見つける" },
+            { q: "Since he stopped exercising, he has [put on] a few pounds.", o: ["stayed on", "kept on", "gained", "taken on"], a: 2, i: "put on", m: "体重が増える" },
+            { q: "He [makes his living] as a freelance graphic designer.", o: ["costs", "earns", "pays", "receives"], a: 1, i: "make one's living", m: "生計を立てる" },
+            { q: "Due to inflation, many single parents struggle to [make ends meet].", o: ["stop talking", "live within their income", "do their duty", "find a partner"], a: 1, i: "make ends meet", m: "収支を合わせる" }
+        ];
+
+        const PROCESSED_QUIZ_DATA = QUIZ_DATA.map((q, idx) => ({
+          ...q,
+          id: idx,
+          groupId: getGroupId(q.i)
+        }));
+
+        // --- アプリケーションの状態管理 ---
+        let state = {
+            currentTab: 'list',
+            currentPage: 1,
+            mistakes: new Set(),
+            expandedIdioms: new Set(),
+            quiz: {
+                questions: [],
+                title: '',
+                isReviewMode: false,
+                currentIndex: 0,
+                score: 0,
+                selectedOption: null,
+                isAnswered: false,
+                showResult: false
+            },
+            exam: {
+                isActive: false,
+                questions: [],
+                currentIndex: 0,
+                hp: 3,
+                score: 0,
+                status: 'start', // 'start', 'playing', 'gameover', 'clear', 'cert'
+                studentName: '',
+                date: '',
+                timeLeft: 10,
+                timerId: null
+            }
+        };
+
+        // LocalStorageから間違えた問題をロード
+        try {
+            const saved = localStorage.getItem('idiom_mistakes_original');
+            if (saved) {
+                state.mistakes = new Set(JSON.parse(saved));
+            }
+        } catch (e) {
+            console.error("LocalStorage load error:", e);
+        }
+
+        function saveMistakes() {
+            localStorage.setItem('idiom_mistakes_original', JSON.stringify(Array.from(state.mistakes)));
+        }
+
+        // --- ヘルパー関数 ---
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("お使いのブラウザは音声読み上げに対応していません。");
+            }
+        }
+
+        function speakQuestion(text) {
+            const cleanText = text.replace(/\[|\]/g, '');
+            speakText(cleanText);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        }
+
+        // コアイメージのMarkdown風バッククォートを装飾する
+        function formatCoreImage(text) {
+            if (!text) return '';
+            return text.replace(/`([^`]+)`/g, '<span class="px-1.5 py-0.5 bg-white text-blue-700 rounded shadow-sm text-sm font-bold border border-slate-200 mx-1">$1</span>');
+        }
+
+        // --- サバイバル試験用タイマー管理 ---
+        function startExamTimer() {
+            stopExamTimer();
+            state.exam.timeLeft = 10;
+            state.exam.timerId = setInterval(() => {
+                state.exam.timeLeft -= 1;
+                if (state.exam.timeLeft <= 0) {
+                    stopExamTimer();
+                    handleExamAnswer(-1, true); // タイムアップ
+                } else {
+                    renderApp(); // 残り時間を反映
+                }
+            }, 1000);
+        }
+
+        function stopExamTimer() {
+            if (state.exam.timerId) {
+                clearInterval(state.exam.timerId);
+                state.exam.timerId = null;
+            }
+        }
+
+        // --- アクションハンドラ ---
+        window.changeTab = function(tab) {
+            stopExamTimer(); // 別タブ移動時にタイマーストップ
+            state.currentTab = tab;
+            state.expandedIdioms.clear(); // タブ切り替え時にアコーディオンをすべて閉じる
+            if (tab === 'list') {
+                state.currentPage = 1;
+            } else if (tab === 'exam') {
+                state.exam.status = 'start';
+            } else if (tab.startsWith('quiz_')) {
+                let questions = [];
+                let title = '';
+                let isReviewMode = false;
+
+                if (tab === 'quiz_review') {
+                    questions = PROCESSED_QUIZ_DATA.filter(q => state.mistakes.has(q.id));
+                    title = '復習クイズ（間違えた問題）';
+                    isReviewMode = true;
+                } else {
+                    const groupId = tab.replace('quiz_', '');
+                    if (groupId === 'all') {
+                        questions = PROCESSED_QUIZ_DATA;
+                        title = 'すべての問題';
+                    } else {
+                        questions = PROCESSED_QUIZ_DATA.filter(q => q.groupId === groupId);
+                        const group = VERB_GROUPS.find(g => g.id === groupId);
+                        title = group ? group.label : 'クイズ';
+                    }
+                }
+
+                state.quiz = {
+                    questions,
+                    title,
+                    isReviewMode,
+                    currentIndex: 0,
+                    score: 0,
+                    selectedOption: null,
+                    isAnswered: false,
+                    showResult: false
+                };
+            }
+            renderApp();
+        };
+
+        window.setPage = function(page) {
+            state.currentPage = page;
+            state.expandedIdioms.clear(); // ページ切り替え時にもアコーディオンを閉じる
+            renderApp();
+            setTimeout(() => {
+                const mainArea = document.getElementById('main-scroll-area');
+                if(mainArea) mainArea.scrollTo(0, 0);
+            }, 0);
+        };
+
+        window.toggleIdiom = function(id) {
+            if(state.expandedIdioms.has(id)) {
+                state.expandedIdioms.delete(id);
+            } else {
+                state.expandedIdioms.add(id);
+            }
+            renderApp();
+        };
+
+        window.handleAnswer = function(idx) {
+            if (state.quiz.isAnswered) return;
+            const quiz = state.quiz.questions[state.quiz.currentIndex];
+            
+            let newScore = state.quiz.score;
+            const isCorrect = idx === quiz.a;
+            
+            if (isCorrect) {
+                newScore += 1;
+                if (state.quiz.isReviewMode) {
+                    state.mistakes.delete(quiz.id);
+                    saveMistakes();
+                }
+            } else {
+                state.mistakes.add(quiz.id);
+                saveMistakes();
+            }
+
+            state.quiz.selectedOption = idx;
+            state.quiz.isAnswered = true;
+            state.quiz.score = newScore;
+            
+            renderApp();
+        };
+
+        window.handleNext = function() {
+            if (state.quiz.currentIndex + 1 < state.quiz.questions.length) {
+                state.quiz.currentIndex += 1;
+                state.quiz.selectedOption = null;
+                state.quiz.isAnswered = false;
+            } else {
+                state.quiz.showResult = true;
+            }
+            renderApp();
+        };
+
+        window.finishEarly = function() {
+            state.quiz.showResult = true;
+            renderApp();
+        };
+
+        window.resetQuiz = function() {
+            changeTab(state.currentTab);
+        };
+
+        window.startExam = function() {
+            // 全問題からランダムに最大100問抽出
+            const EXAM_QUESTION_COUNT = 100;
+            const shuffled = [...PROCESSED_QUIZ_DATA].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, Math.min(EXAM_QUESTION_COUNT, shuffled.length));
+            
+            state.exam = {
+                isActive: true,
+                questions: selected,
+                currentIndex: 0,
+                hp: 3,
+                score: 0,
+                status: 'playing',
+                studentName: '',
+                date: new Date().toLocaleDateString('ja-JP'),
+                timeLeft: 10,
+                timerId: null
+            };
+            startExamTimer();
+            renderApp();
+        };
+
+        window.handleExamAnswer = function(idx, isTimeUp = false) {
+            stopExamTimer();
+            const currentQ = state.exam.questions[state.exam.currentIndex];
+            
+            if (!isTimeUp && idx === currentQ.a) {
+                state.exam.score += 1;
+                speakText("Correct!"); 
+            } else {
+                state.exam.hp -= 1;
+                state.mistakes.add(currentQ.id);
+                saveMistakes();
+                speakText(isTimeUp ? "Time's up." : "Wrong.");
+            }
+
+            if (state.exam.hp <= 0) {
+                state.exam.status = 'gameover';
+            } else if (state.exam.currentIndex + 1 >= state.exam.questions.length) {
+                state.exam.status = 'clear';
+            } else {
+                state.exam.currentIndex += 1;
+                startExamTimer();
+            }
+            renderApp();
+        };
+
+        window.issueCertificate = function() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                alert("修了証に印字する名前を入力してください。");
+                return;
+            }
+            state.exam.studentName = nameInput;
+            state.exam.status = 'cert';
+            renderApp();
+        };
+
+        // --- レンダリングロジック ---
+        function renderApp() {
+            const app = document.getElementById('app');
+            app.innerHTML = renderSidebar() + renderMain();
+        }
+
+        function renderSidebar() {
+            let navHtml = `
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-2">学習メニュー</p>
+                <button onclick="changeTab('list')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-left ${state.currentTab === 'list' ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+                    <i class="fa-solid fa-list-check w-5 h-5 text-center ${state.currentTab === 'list' ? 'text-white' : 'text-slate-400'}"></i> 動詞別イディオム一覧
+                </button>
+            `;
+
+            const isReviewActive = state.currentTab === 'quiz_review';
+            const disableReview = state.mistakes.size === 0;
+            const reviewBtnClass = disableReview 
+                ? 'opacity-50 cursor-not-allowed text-slate-500 w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left'
+                : `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-left ${isReviewActive ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`;
+            
+            navHtml += `
+                <button ${disableReview ? 'disabled' : `onclick="changeTab('quiz_review')"`} class="${reviewBtnClass}">
+                    <i class="fa-solid fa-bookmark w-5 h-5 text-center ${isReviewActive ? 'text-white' : 'text-slate-400'}"></i> 復習クイズ (${state.mistakes.size}問)
+                </button>
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-6">動詞別クイズに挑戦</p>
+            `;
+
+            VERB_GROUPS.forEach(group => {
+                const count = group.id === 'all' 
+                    ? PROCESSED_QUIZ_DATA.length 
+                    : PROCESSED_QUIZ_DATA.filter(q => q.groupId === group.id).length;
+                
+                if (count === 0) return;
+
+                const isActive = state.currentTab === `quiz_${group.id}`;
+                navHtml += `
+                    <button onclick="changeTab('quiz_${group.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-left ${isActive ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+                        <i class="fa-solid fa-circle-play w-5 h-5 text-center ${isActive ? 'text-white' : 'text-slate-400'}"></i> ${group.label} (${count}問)
+                    </button>
+                `;
+            });
+
+            navHtml += `
+                <div class="my-4 border-t border-slate-700"></div>
+                <p class="px-3 text-xs font-semibold text-rose-400 uppercase tracking-wider mb-2 mt-2">課題提出用</p>
+                <button onclick="changeTab('exam')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-left ${state.currentTab === 'exam' ? 'bg-rose-600 text-white font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+                    <i class="fa-solid fa-skull-crossbones w-5 h-5 text-center ${state.currentTab === 'exam' ? 'text-white' : 'text-rose-400'}"></i> サバイバル試験
+                </button>
+            `;
+
+            return `
+                <div class="w-full md:w-64 shrink-0 bg-slate-900 text-white shadow-xl flex flex-col h-auto md:h-full z-20 relative">
+                    <div class="p-6 bg-slate-800 flex items-center gap-3 shadow-md z-10 border-b border-slate-700">
+                        <i class="fa-solid fa-book-open text-2xl text-blue-400"></i>
+                        <h1 class="text-xl font-bold tracking-tight">イディオム<br/><span class="text-blue-400">完全網羅</span> マスター</h1>
+                    </div>
+                    <div class="flex-1 overflow-y-auto custom-scrollbar py-4 px-3">
+                        <nav class="space-y-1">
+                            ${navHtml}
+                        </nav>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMain() {
+            let contentHtml = '';
+            if (state.currentTab === 'list') {
+                contentHtml = renderIdiomList();
+            } else if (state.currentTab === 'exam') {
+                contentHtml = renderExamView();
+            } else if (state.currentTab.startsWith('quiz_')) {
+                contentHtml = renderQuizView();
+            }
+
+            return `
+                <div id="main-scroll-area" class="flex-1 overflow-y-auto bg-slate-50 relative custom-scrollbar">
+                    <div class="absolute top-0 left-0 w-full h-48 bg-gradient-to-r from-blue-700 to-indigo-800"></div>
+                    <div class="relative z-10 p-4 md:p-8 max-w-5xl mx-auto">
+                        ${contentHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderIdiomList() {
+            const groupsPerPage = 4;
+            const totalPages = Math.ceil(IDIOM_DATA.length / groupsPerPage);
+            const startIndex = (state.currentPage - 1) * groupsPerPage;
+            const currentGroups = IDIOM_DATA.slice(startIndex, startIndex + groupsPerPage);
+
+            let cardsHtml = '';
+            currentGroups.forEach((group, gIdx) => {
+                let itemsHtml = '';
+                group.items.forEach((item, iIdx) => {
+                    const itemId = `idiom-${gIdx}-${iIdx}`;
+                    const isExpanded = state.expandedIdioms.has(itemId);
+                    
+                    itemsHtml += `
+                        <div class="border-b border-slate-100 last:border-0">
+                            <div class="cursor-pointer p-4 hover:bg-slate-50 transition-colors flex flex-col sm:flex-row justify-between sm:items-center gap-2" onclick="toggleIdiom('${itemId}')">
+                                <div class="flex-1 flex items-center">
+                                    <button onclick="event.stopPropagation(); speakText('${escapeHtml(item.i)}')" class="mr-3 text-slate-400 hover:text-blue-500 transition-colors shrink-0" title="発音を聞く">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                    <div>
+                                        <span class="font-bold text-lg text-slate-800 mr-2 block sm:inline">${item.i}</span>
+                                        <span class="text-sm text-slate-500">${item.m}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 mt-2 sm:mt-0 justify-between sm:justify-end">
+                                    <div class="text-blue-600 font-medium text-sm whitespace-nowrap bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">
+                                        <span class="mr-1">≒</span>${item.s}
+                                    </div>
+                                    <i class="fa-solid fa-chevron-${isExpanded ? 'up text-blue-500' : 'down text-slate-400'} transition-transform ml-2"></i>
+                                </div>
+                            </div>
+                            ${isExpanded && item.c ? `
+                                <div class="px-5 sm:px-14 py-4 bg-slate-50 border-t border-dashed border-slate-200 text-slate-700 text-sm sm:text-base animate-fade-in shadow-inner">
+                                    <div class="flex items-start gap-3 sm:gap-4">
+                                        <div class="mt-0.5 shrink-0 w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-200">
+                                            <i class="fa-regular fa-lightbulb"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                                コアイメージ解説
+                                            </div>
+                                            <div class="leading-loose text-slate-600">${formatCoreImage(item.c)}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                cardsHtml += `
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[500px]">
+                        <div class="${group.color} px-5 py-3 text-white font-bold text-lg flex items-center shrink-0 shadow-sm z-10">
+                            <span class="bg-white/20 px-2 py-1 rounded text-sm mr-3 border border-white/30">Verb</span>
+                            ${group.verb}
+                        </div>
+                        <div class="bg-slate-100/80 border-b border-slate-200 px-4 py-2 text-sm text-slate-700 shrink-0">
+                            <span class="font-bold text-slate-600"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>コアイメージ：</span>
+                            ${group.coreImage}
+                        </div>
+                        <div class="overflow-y-auto custom-scrollbar flex-1 relative">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            let paginationHtml = '';
+            if (totalPages > 1) {
+                let buttonsHtml = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    const activeClass = state.currentPage === i ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100';
+                    buttonsHtml += `<button onclick="setPage(${i})" class="w-10 h-10 rounded-lg font-bold shadow-sm transition-colors ${activeClass}">${i}</button>`;
+                }
+                
+                paginationHtml = `
+                    <div class="flex justify-center items-center mt-8 space-x-1 sm:space-x-2">
+                        <button ${state.currentPage === 1 ? 'disabled' : ''} onclick="setPage(${state.currentPage - 1})" class="px-3 sm:px-4 py-2 bg-white text-slate-700 font-bold rounded-lg shadow-sm disabled:opacity-50 hover:bg-slate-50 transition-colors">前へ</button>
+                        ${buttonsHtml}
+                        <button ${state.currentPage === totalPages ? 'disabled' : ''} onclick="setPage(${state.currentPage + 1})" class="px-3 sm:px-4 py-2 bg-white text-slate-700 font-bold rounded-lg shadow-sm disabled:opacity-50 hover:bg-slate-50 transition-colors">次へ</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="space-y-6 mt-2 pb-16">
+                    <header class="text-white mb-10">
+                        <h2 class="text-3xl font-extrabold mb-2">動詞別イディオム一覧</h2>
+                        <p class="text-indigo-100 leading-relaxed">問題集に登場する「言い換え可能なイディオム」をすべてグループ化しました。<br class="hidden sm:block">リストをタップ（クリック）すると、<strong class="bg-indigo-900/50 px-1 rounded">コアイメージ解説</strong>が開きます。</p>
+                    </header>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        ${cardsHtml}
+                    </div>
+                    ${paginationHtml}
+                    <div class="mt-10 flex justify-center">
+                        <button onclick="changeTab('quiz_all')" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-all flex items-center hover:-translate-y-1">
+                            <i class="fa-solid fa-circle-play mr-2 text-xl"></i> 全${QUIZ_DATA.length}問のクイズに挑戦する
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuestionText(text) {
+            const parts = text.split(/\[(.*?)\]/);
+            let html = '';
+            parts.forEach((part, index) => {
+                if (index % 2 === 1) {
+                    html += `<strong class="text-blue-600 underline decoration-blue-300 decoration-2 underline-offset-4">${part}</strong>`;
+                } else {
+                    html += part;
+                }
+            });
+            return html;
+        }
+
+        function renderQuizView() {
+            const qState = state.quiz;
+
+            if (!qState.questions || qState.questions.length === 0) {
+                return `
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="bg-white rounded-2xl shadow-lg p-10 text-center border border-slate-200">
+                            <i class="fa-solid fa-circle-check text-6xl text-emerald-400 mb-6"></i>
+                            <h2 class="text-3xl font-bold text-slate-800 mb-2">ストックなし！</h2>
+                            <p class="text-slate-500 mb-8">復習する問題がありません。他のクイズに挑戦して知識を定着させましょう。</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (qState.showResult) {
+                const totalAnswered = qState.currentIndex + (qState.isAnswered ? 1 : 0);
+                const message = qState.isReviewMode 
+                    ? '復習お疲れ様でした！正解した問題はストックから削除されました。'
+                    : '間違えた問題は「復習クイズ」にストックされています。後で必ず見直しましょう！';
+                
+                return `
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="bg-white rounded-2xl shadow-lg p-10 text-center border border-slate-200">
+                            <i class="fa-solid fa-trophy text-6xl text-amber-400 mb-6"></i>
+                            <h2 class="text-3xl font-bold text-slate-800 mb-2">トレーニング終了！</h2>
+                            <p class="text-slate-500 mb-8">あなたのスコア</p>
+                            <div class="text-6xl font-black text-blue-600 mb-8">
+                                ${qState.score} <span class="text-2xl text-slate-400">/ ${totalAnswered}問中</span>
+                            </div>
+                            <p class="text-lg text-slate-700 mb-8">${message}</p>
+                            <button onclick="resetQuiz()" class="px-8 py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-full font-bold transition-colors inline-flex items-center">
+                                <i class="fa-solid fa-arrow-rotate-right mr-2"></i> 最初から挑戦する
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const quiz = qState.questions[qState.currentIndex];
+            const progressPct = (qState.currentIndex / qState.questions.length) * 100;
+
+            let optionsHtml = '';
+            quiz.o.forEach((option, idx) => {
+                const isCorrectAnswer = quiz.a === idx;
+                const isSelected = qState.selectedOption === idx;
+                
+                let btnClass = "w-full text-left px-4 sm:px-6 py-3 sm:py-4 rounded-xl border-2 font-bold text-base sm:text-lg transition-all duration-200 flex items-center justify-between ";
+                let iconHtml = '';
+
+                if (!qState.isAnswered) {
+                    btnClass += "border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50 text-slate-700 shadow-sm";
+                } else if (isCorrectAnswer) {
+                    btnClass += "border-emerald-500 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-200 ring-offset-1";
+                    iconHtml = '<i class="fa-solid fa-circle-check text-2xl text-emerald-500 flex-shrink-0"></i>';
+                } else if (isSelected) {
+                    btnClass += "border-rose-500 bg-rose-50 text-rose-700";
+                    iconHtml = '<span class="text-2xl leading-none flex-shrink-0">❌</span>';
+                } else {
+                    btnClass += "border-slate-100 bg-slate-50 text-slate-400 opacity-60";
+                }
+
+                optionsHtml += `
+                    <button ${qState.isAnswered ? 'disabled' : ''} onclick="handleAnswer(${idx})" class="${btnClass}">
+                        <span class="break-all">${option}</span>
+                        ${iconHtml}
+                    </button>
+                `;
+            });
+
+            let explanationHtml = '';
+            if (qState.isAnswered) {
+                const isCorrect = qState.selectedOption === quiz.a;
+                const resultText = isCorrect ? '⭕ 正解！' : '❌ 不正解...';
+                const nextBtnText = (qState.currentIndex + 1 === qState.questions.length) ? '結果を見る' : '次の問題へ';
+
+                const idiomData = IDIOM_DATA.flatMap(g => g.items).find(item => item.i === quiz.i);
+                const coreImageHtml = idiomData && idiomData.c ? `
+                    <div class="mt-4 mb-2 p-3 bg-white/60 rounded-lg border border-slate-200 text-left text-sm text-slate-700">
+                        <span class="text-amber-600 font-bold mr-1"><i class="fa-regular fa-lightbulb"></i> コアイメージ:</span> 
+                        ${formatCoreImage(idiomData.c)}
+                    </div>
+                ` : '';
+
+                explanationHtml = `
+                    <div class="bg-slate-50 p-6 border-t border-slate-200 flex flex-col gap-4 transition-all animate-fade-in">
+                        <div class="text-center sm:text-left flex-1">
+                            <p class="font-bold text-slate-800 text-lg mb-2">${resultText}</p>
+                            <p class="text-slate-600 flex items-center justify-center sm:justify-start flex-wrap">
+                                <strong class="text-slate-800 text-lg mr-1">${quiz.i}</strong> 
+                                <button onclick="speakText('${escapeHtml(quiz.i)}')" class="text-slate-400 hover:text-blue-500 transition-colors mx-1 mr-3" title="イディオムを読み上げる"><i class="fa-solid fa-volume-high"></i></button>
+                                ＝ <strong>${quiz.o[quiz.a]}</strong>（${quiz.m}）
+                            </p>
+                            ${coreImageHtml}
+                        </div>
+                        <div class="flex justify-end mt-2">
+                            <button onclick="handleNext()" class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-md transition-colors flex items-center justify-center whitespace-nowrap">
+                                ${nextBtnText} <i class="fa-solid fa-chevron-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const subtitle = qState.isReviewMode 
+                ? '間違えた問題の復習です。正解するとストックから削除されます。'
+                : '下線部のイディオムに最も近い意味の単語を選んでください。';
+
+            return `
+                <div class="max-w-3xl mx-auto mt-4 pb-16">
+                    <header class="text-white mb-8 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
+                        <div>
+                            <h2 class="text-3xl font-extrabold mb-1">${qState.title}</h2>
+                            <p class="text-indigo-100">${subtitle}</p>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
+                            <button onclick="finishEarly()" class="text-sm text-indigo-200 hover:text-white underline underline-offset-4 transition-colors">
+                                途中で終了して結果を見る
+                            </button>
+                            <div class="text-right whitespace-nowrap">
+                                <span class="text-3xl font-black">${qState.currentIndex + 1}</span>
+                                <span class="text-indigo-200"> / ${qState.questions.length}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-white/30 rounded-full h-2 mb-8">
+                        <div class="bg-white h-2 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="p-6 sm:p-8">
+                            <div class="flex items-start mb-8">
+                                <p class="text-xl sm:text-2xl font-medium text-slate-800 leading-relaxed flex-1">
+                                    ${renderQuestionText(quiz.q)}
+                                </p>
+                                <button onclick="speakQuestion('${escapeHtml(quiz.q)}')" class="ml-4 p-2 text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-full transition-colors shrink-0" title="問題文を読み上げる">
+                                    <i class="fa-solid fa-volume-high text-xl"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="space-y-3 sm:space-y-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                        ${explanationHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExamView() {
+            const eState = state.exam;
+
+            if (eState.status === 'start') {
+                return `
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="bg-white rounded-2xl shadow-lg p-10 text-center border-t-8 border-rose-600">
+                            <i class="fa-solid fa-skull-crossbones text-6xl text-rose-500 mb-6"></i>
+                            <h2 class="text-3xl font-bold text-slate-800 mb-4">サバイバル試験</h2>
+                            <p class="text-slate-600 mb-6 leading-relaxed">
+                                全問題の中からランダムに<strong class="text-rose-600 text-xl">100問</strong>出題されます。<br>
+                                制限時間は1問<strong class="text-rose-600 text-xl">10秒</strong>。時間切れはミスとなります。<br>
+                                あなたのライフは<strong class="text-rose-600 text-xl">3つ</strong>。3回間違えると即ゲームオーバーです。<br>
+                                見事生き残り、最後までクリアして<strong class="text-blue-600 font-bold">修了証</strong>を提出してください！
+                            </p>
+                            <button onclick="startExam()" class="px-10 py-4 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-bold text-xl shadow-lg hover:shadow-xl transition-all flex items-center mx-auto hover:-translate-y-1">
+                                <i class="fa-solid fa-fire mr-2"></i> 試験を開始する
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (eState.status === 'gameover') {
+                return `
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="bg-slate-800 rounded-2xl shadow-lg p-10 text-center border border-slate-700">
+                            <i class="fa-solid fa-ghost text-6xl text-slate-400 mb-6"></i>
+                            <h2 class="text-3xl font-bold text-white mb-2">GAME OVER</h2>
+                            <p class="text-slate-400 mb-8">ライフがなくなりました。基礎を復習して出直しましょう。</p>
+                            <div class="text-4xl font-black text-rose-500 mb-8">
+                                記録: ${eState.score}問 正解
+                            </div>
+                            <button onclick="changeTab('exam')" class="px-8 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-bold transition-colors inline-flex items-center">
+                                <i class="fa-solid fa-arrow-rotate-right mr-2"></i> もう一度挑戦する
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (eState.status === 'clear') {
+                return `
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="bg-white rounded-2xl shadow-lg p-10 text-center border-t-8 border-amber-400">
+                            <i class="fa-solid fa-crown text-6xl text-amber-400 mb-6"></i>
+                            <h2 class="text-3xl font-bold text-slate-800 mb-4">MISSION CLEARED!</h2>
+                            <p class="text-slate-600 mb-8 leading-relaxed">
+                                おめでとうございます！過酷なサバイバル試験を突破しました。<br>
+                                修了証を発行しますので、あなたの名前を入力してください。
+                            </p>
+                            <input type="text" id="student-name" placeholder="氏名（例：山田 太郎）" class="w-full max-w-sm px-4 py-3 rounded-lg border-2 border-slate-300 focus:border-blue-500 focus:outline-none mb-6 text-center text-lg">
+                            <br>
+                            <button onclick="issueCertificate()" class="px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full font-bold transition-colors inline-flex items-center">
+                                <i class="fa-solid fa-award mr-2"></i> 修了証を発行する
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (eState.status === 'cert') {
+                return `
+                    <div class="max-w-3xl mx-auto mt-4 mb-10">
+                        <div class="bg-white p-2 shadow-2xl">
+                            <div class="border-8 border-double border-amber-600 p-8 sm:p-16 bg-amber-50 text-center relative">
+                                <div class="absolute top-4 left-4 text-amber-300/30 text-8xl"><i class="fa-solid fa-award"></i></div>
+                                <div class="absolute bottom-4 right-4 text-amber-300/30 text-8xl"><i class="fa-solid fa-star"></i></div>
+                                
+                                <h1 class="text-3xl sm:text-5xl font-serif text-amber-800 mb-6 relative z-10">Certificate of Completion</h1>
+                                <p class="text-lg sm:text-xl text-slate-700 mb-8 font-medium">イディオム完全網羅 サバイバル試験 合格証</p>
+                                
+                                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 border-b-2 border-slate-400 pb-2 inline-block px-10 mb-8 relative z-10">
+                                    ${escapeHtml(eState.studentName)} 殿
+                                </h2>
+                                
+                                <p class="text-slate-800 mb-10 leading-loose text-sm sm:text-base">
+                                    あなたは、過酷なサバイバル試験において<br class="hidden sm:block">卓越した英語力を発揮し、見事すべての試練を突破しました。<br>
+                                    ここにその努力と実力を証明し、称えます。
+                                </p>
+                                
+                                <div class="flex justify-between items-end mt-12 border-t border-amber-300 pt-6">
+                                    <div class="text-left">
+                                        <p class="text-xs text-slate-500 uppercase tracking-widest">Date</p>
+                                        <p class="font-bold text-slate-800">${eState.date}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-xs text-slate-500 uppercase tracking-widest">Score</p>
+                                        <p class="font-black text-2xl text-amber-600">${eState.score} / ${eState.questions.length}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <p class="text-indigo-100 font-bold mb-4">↑ この画面をスクリーンショットして提出してください ↑</p>
+                            <button onclick="changeTab('exam')" class="text-sm text-indigo-300 hover:text-white underline">試験のトップに戻る</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const quiz = eState.questions[eState.currentIndex];
+            const progressPct = (eState.currentIndex / eState.questions.length) * 100;
+            
+            let hpStars = '';
+            for(let i=0; i<3; i++) {
+                if(i < eState.hp) {
+                    hpStars += '<i class="fa-solid fa-heart text-rose-500 mx-1 text-2xl drop-shadow-md"></i>';
+                } else {
+                    hpStars += '<i class="fa-solid fa-heart-crack text-slate-300 mx-1 text-2xl"></i>';
+                }
+            }
+
+            let optionsHtml = '';
+            quiz.o.forEach((option, idx) => {
+                let btnClass = "w-full text-left px-4 sm:px-6 py-4 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-400 hover:bg-rose-50 text-slate-700 font-bold text-base sm:text-lg transition-all duration-200 shadow-sm hover:shadow";
+                optionsHtml += `
+                    <button onclick="handleExamAnswer(${idx})" class="${btnClass}">
+                        <span class="break-all">${option}</span>
+                    </button>
+                `;
+            });
+
+            return `
+                <div class="max-w-3xl mx-auto mt-4 pb-16">
+                    <header class="mb-4 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-800 p-4 rounded-2xl shadow-lg border border-slate-700">
+                        <div class="flex items-center">
+                            <span class="text-slate-300 font-bold mr-4">LIFE</span>
+                            ${hpStars}
+                            <div class="flex items-center text-amber-400 font-bold ml-6 border-l border-slate-600 pl-6 text-xl tracking-wider">
+                                <i class="fa-solid fa-stopwatch mr-2 animate-pulse"></i> ${eState.timeLeft}s
+                            </div>
+                        </div>
+                        <div class="text-right text-white">
+                            <span class="text-xs text-slate-400 uppercase tracking-widest block">Question</span>
+                            <span class="text-3xl font-black">${eState.currentIndex + 1}</span>
+                            <span class="text-slate-400"> / ${eState.questions.length}</span>
+                        </div>
+                    </header>
+
+                    <div class="w-full bg-slate-200 h-2 mb-2 rounded-t-lg overflow-hidden">
+                        <div class="bg-amber-400 h-2 transition-all duration-1000 ease-linear" style="width: ${(eState.timeLeft / 10) * 100}%"></div>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 mb-8 rounded-b-lg overflow-hidden">
+                        <div class="bg-blue-500 h-2 transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg border-t-8 border-slate-800 overflow-hidden">
+                        <div class="p-6 sm:p-10">
+                            <div class="flex items-start mb-10">
+                                <p class="text-xl sm:text-2xl font-medium text-slate-800 leading-relaxed flex-1">
+                                    ${renderQuestionText(quiz.q)}
+                                </p>
+                            </div>
+                            <div class="space-y-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="changeTab('exam')" class="text-sm text-slate-500 hover:text-slate-700 underline">ギブアップ（終了する）</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 初期描画
+        renderApp();
+    </script>
+</body>
+</html>
